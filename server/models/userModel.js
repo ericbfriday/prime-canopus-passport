@@ -10,30 +10,18 @@ var UserSchema = new Schema({
     shelfItems: [{url: String , description: String }]
 });
 
-UserSchema.pre('save', function (next) {
+UserSchema.pre('save', async function () {
 
     // this is going to be the user we are about to save
     var user = this;
 
     if (!user.isModified('password')) {
-        next();
+        return;
     }
 
-    // genSalt takes salt rounds, defaults to ten
-    bcrypt.genSalt(SALT_WORK_FACTOR, function (err, salt) {
-        if (err) {
-            next();
-        }
-        // takes the field we want to hash
-        bcrypt.hash(user.password, salt,  function(err, hash) {
-            if (err) {
-                next();
-            }
-            // if we logged user.password here
-            user.password = hash;
-            next();
-        })
-    })
+    // hash takes the field we want to hash and the salt rounds
+    // if we logged user.password here
+    user.password = await bcrypt.hash(user.password, SALT_WORK_FACTOR);
 });
 
 // candidatePassword is password entered by user trying to login

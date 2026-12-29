@@ -11,14 +11,10 @@ passport.serializeUser(function (user, done) {
 
 // taking the session token and turing back into a user on the req
 passport.deserializeUser(function (id, done) {
-    User.findById(id, function (err, user) {
-        if (err) {
-            done(err);
-        }
-
+    User.findById(id).then(function (user) {
         console.log('------------------------------- dserialized: ', user.id);
         done(null, user);
-    });
+    }).catch(done);
 });
 
 passport.use('local', new Strategy({
@@ -29,7 +25,7 @@ passport.use('local', new Strategy({
     console.log('inside strategy callback');
 
     // field:value
-    User.findOne({ username: username }, function (err, user) {
+    User.findOne({ username: username }).then(function (user) {
         if (!user) {
             console.log('username does not exist in the db');
             done(null, false, { message: 'Incorrect credentials!' })
@@ -52,7 +48,7 @@ passport.use('local', new Strategy({
                 }
             });
         }
-    });
+    }).catch(done);
 }));
 
 module.exports = passport;

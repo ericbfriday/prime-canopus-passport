@@ -10,14 +10,12 @@ router.post('/', function (req, res) {
         password: req.body.password
     });
 
-    newUser.save(function(err, resp) {
-        if(err){
-            console.log(err);
-            res.sendStatus(500);
-        }else{
-            console.log('new user created');
-            res.sendStatus(201);
-        }        
+    newUser.save().then(function() {
+        console.log('new user created');
+        res.sendStatus(201);
+    }).catch(function(err) {
+        console.log(err);
+        res.sendStatus(500);
     });
 
 });

@@ -5,15 +5,13 @@ var DBItems = require('../models/userModel');
 
 router.get('/', function(req, res){
     console.log('in items get route');
-    DBItems.find({}, function (err, results) {
-        if (err) {
-            console.log('DBItems not found', err);
-            res.sendStatus(500);
-        }else{
-            console.log('results:', results[0].shelfItems);
-            res.send(results);
-            // res.send(results.data);
-        }
+    DBItems.find({}).then(function (results) {
+        console.log('results:', results[0].shelfItems);
+        res.send(results);
+        // res.send(results.data);
+    }).catch(function (err) {
+        console.log('DBItems not found', err);
+        res.sendStatus(500);
     });
 });
 
@@ -26,13 +24,11 @@ router.put('/', function (req, res) {
     // if session is valid return true and username
     if (req.isAuthenticated()) {
         // put in logic for put request!!
-        DBItems.updateOne({ username: loggedUser }, { $push: { shelfItems: { description: desc, url: itemUrl } } }, { upsert: true }, function(err, response){
-            if (err) {
-                console.log('Put error: ', err);
-                res.sendStatus(500);
-            } else {
-                res.sendStatus(202);
-            }
+        DBItems.updateOne({ username: loggedUser }, { $push: { shelfItems: { description: desc, url: itemUrl } } }, { upsert: true }).then(function () {
+            res.sendStatus(202);
+        }).catch(function (err) {
+            console.log('Put error: ', err);
+            res.sendStatus(500);
         });
     } else {
         res.sendStatus(401);

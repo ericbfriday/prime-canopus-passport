@@ -10,8 +10,6 @@ if (process.env.MONGODB_URI != undefined) {
     mongoURI = 'mongodb://localhost:27017/canopus-passport';
 }
 
-var mongoDB = mongoose.connect(mongoURI, { useMongoClient: true }).connection;
-
 mongoose.connection.on('error', function (err) {
     console.log('MONGO ERROR: ', err);
 });
@@ -20,4 +18,8 @@ mongoose.connection.once('open', function () {
     console.log('Connected to Mongo!');
 });
 
-module.exports = mongoDB;
+mongoose.connect(mongoURI).catch(function () {
+    // already logged by the 'error' listener above
+});
+
+module.exports = mongoose.connection;
