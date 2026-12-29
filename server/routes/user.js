@@ -18,9 +18,13 @@ router.get('/', function (req, res) {
 
 });
 
-router.get('/logout', function(req, res) {
-   req.logout();
-   res.sendStatus(200);
+router.get('/logout', function(req, res, next) {
+   req.logout(function(err) {
+       if (err) {
+           return next(err);
+       }
+       res.sendStatus(200);
+   });
 });
 
 module.exports = router;
